@@ -7,6 +7,12 @@
 const el = (id) => document.getElementById(id);
 const state = { base: null, sessionId: null };
 
+// Busy buttons get a CSS spinner (see .btn[data-busy]) and are locked while work is in flight.
+function setBusy(btn, busy) {
+  btn.dataset.busy = String(busy);
+  btn.disabled = busy;
+}
+
 function base() {
   return el("runner-base").value.trim().replace(/\/+$/, "");
 }
@@ -37,10 +43,15 @@ function setHint(id, msg, kind) {
 // ---- 1. connect ------------------------------------------------------------------------------
 
 async function ping() {
+  setBusy(el("ping"), true);
   try {
     const h = await req("GET", "/health");
     state.base = base();
-    setHint("runner-hint", `Connected — ${h.sessions} active session(s).`, "");
+    setHint(
+      "runner-hint",
+      `<span class="dot"></span>Connected — ${h.sessions} active session(s).`,
+      "ok"
+    );
     el("build-hint").textContent = "Enter a folder path and press Build.";
   } catch (err) {
     state.base = null;
@@ -50,6 +61,8 @@ async function ping() {
         `Start it with <code>bootstrapper-search</code> and check the URL.`,
       "error"
     );
+  } finally {
+    setBusy(el("ping"), false);
   }
 }
 
@@ -61,6 +74,7 @@ async function build() {
     setHint("build-hint", "Enter a folder path first.", "error");
     return;
   }
+  setBusy(el("build"), true);
   setHint("build-hint", "Building index… (large folders take a while)", "");
   try {
     const info = await req("POST", "/sessions", {
@@ -71,14 +85,17 @@ async function build() {
     state.sessionId = info.session_id;
     setHint(
       "build-hint",
-      `Indexed <strong>${info.n_documents}</strong> documents into ` +
+      `<span class="dot"></span>Indexed <strong>${info.n_documents}</strong> documents into ` +
         `<strong>${info.n_chunks}</strong> chunks (${info.embedding_id} · ${info.index_family}).`,
-      ""
+      "ok"
     );
     for (const id of ["query", "k", "search"]) el(id).disabled = false;
     el("results").innerHTML = "";
+    el("query").focus();
   } catch (err) {
     setHint("build-hint", `Build failed: ${err.message}`, "error");
+  } finally {
+    setBusy(el("build"), false);
   }
 }
 
@@ -97,11 +114,12 @@ function renderHits(data) {
   }
   const rows = data.hits
     .map(
-      (h) =>
-        `<div class="hit">` +
+      (h, i) =>
+        `<div class="hit" style="--i:${i}">` +
         `<div class="hit-head">` +
         `<span class="hit-doc">${escapeHtml(h.doc_id)}</span>` +
-        `<span class="ci">page ${h.page + 1} · score ${h.score.toFixed(3)}</span>` +
+        `<span class="hit-meta">page ${h.page + 1}` +
+        `<span class="score-pill">${h.score.toFixed(3)}</span></span>` +
         `</div>` +
         `<p class="hit-text">${escapeHtml(h.text)}</p>` +
         `</div>`
@@ -113,7 +131,12 @@ function renderHits(data) {
 async function search() {
   const query = el("query").value.trim();
   if (!query || !state.sessionId) return;
-  el("results").innerHTML = `<p class="source-hint">Searching…</p>`;
+  setBusy(el("search"), true);
+  el("results").innerHTML =
+    `<div aria-hidden="true">` +
+    `<div class="skel" style="height:72px;margin-top:16px"></div>` +
+    `<div class="skel" style="height:72px;margin-top:12px"></div>` +
+    `</div>`;
   try {
     const data = await req("POST", `/sessions/${state.sessionId}/search`, {
       query,
@@ -122,6 +145,8 @@ async function search() {
     renderHits(data);
   } catch (err) {
     el("results").innerHTML = `<p class="source-hint error">Search failed: ${err.message}</p>`;
+  } finally {
+    setBusy(el("search"), false);
   }
 }
 
@@ -130,6 +155,12 @@ async function search() {
 el("ping").addEventListener("click", ping);
 el("build").addEventListener("click", build);
 el("search").addEventListener("click", search);
+el("runner-base").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") ping();
+});
+el("path").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") build();
+});
 el("query").addEventListener("keydown", (e) => {
   if (e.key === "Enter") search();
 });

@@ -7,19 +7,20 @@
 </p>
 
 <p align="center">
+  <a href="https://optiquant.github.io/bootstrapper-og/index.html"><img alt="Open the UI Explorer — live in your browser, no install required" src="https://img.shields.io/badge/%E2%96%B6%C2%A0%C2%A0Open%20the%20UI%20Explorer-no%20install%20required-4f46e5?style=for-the-badge&labelColor=0f172a"></a>
+</p>
+
+<p align="center">
+  <strong><a href="https://optiquant.github.io/bootstrapper-og/index.html">optiquant.github.io/bootstrapper-og/index.html</a></strong><br>
+  browse real ANN benchmark runs — recall, nDCG and MRR with bootstrap CIs — straight from your browser,<br>
+  or <a href="https://optiquant.github.io/bootstrapper-og/search.html">search your own documents</a> with the local runner
+</p>
+
+<p align="center">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache_2.0-4f46e5.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-4f46e5.svg">
   <img alt="status: perpetual beta" src="https://img.shields.io/badge/status-perpetual%20beta-f59e0b.svg">
   <a href="https://deepwiki.com/optiquant/bootstrapper-og"><img alt="Ask DeepWiki" src="https://deepwiki.com/badge.svg"></a>
-</p>
-
-<p align="center">
-  <a href="https://optiquant.github.io/bootstrapper-og/"><img alt="Live: run explorer" src="https://img.shields.io/badge/%E2%96%B6%20live-run%20explorer-4f46e5.svg"></a>
-</p>
-
-<p align="center">
-  <strong><a href="https://optiquant.github.io/bootstrapper-og/">🔎 Open the run explorer →</a></strong>
-  &nbsp;·&nbsp; a browser-based UI for the results, no install required
 </p>
 
 ## In plain terms
@@ -62,7 +63,7 @@ That engine is consumed three ways, and it never depends on any of them:
   runs as JSON, so any non-Python client can consume them.
 - **Through frontends** — a read-only **Streamlit dashboard** for the operator, and (in progress)
   a **public UI** for non-technical users that talks to the HTTP API
-  ([`web/`](web/) → [live run explorer](https://optiquant.github.io/bootstrapper-og/)).
+  ([`web/`](web/) → [live UI Explorer](https://optiquant.github.io/bootstrapper-og/index.html)).
 
 > **Status: Gate 1 (vertical slice) complete.** FinanceBench mini → page-aware extraction →
 > token-window chunking → content-addressed snapshots → cached embeddings → FAISS **Flat + HNSW**
@@ -313,7 +314,8 @@ bootstrapper-api            # http://127.0.0.1:8000  · interactive docs at /doc
 | `GET /runs/{run_id}/metrics` | that run's long-format metrics as JSON records |
 
 The public, non-technical UI lives under [`web/`](web/) — a static site published to GitHub
-Pages at **<https://optiquant.github.io/bootstrapper-og/>** — and talks to these endpoints. It is
+Pages at **[optiquant.github.io/bootstrapper-og/index.html](https://optiquant.github.io/bootstrapper-og/index.html)** —
+and talks to these endpoints. It is
 a client of the HTTP service, never an importer of the engine, and ships with a bundled sample so
 it works standalone before any live API exists.
 
@@ -332,9 +334,9 @@ pip install -e ".[api]"            # add ".[embed]" for the semantic bge-small e
 bootstrapper-search                # http://127.0.0.1:8011 · interactive docs at /docs
 ```
 
-Then open the **Search your docs** page of the run explorer
-([`web/search.html`](web/search.html)), point it at `http://127.0.0.1:8011`, give it a folder,
-and search. Because the runner is on your machine, the GitHub Pages UI can call it from your
+Then open the **[Search your docs](https://optiquant.github.io/bootstrapper-og/search.html)**
+page of the UI Explorer ([`web/search.html`](web/search.html)), point it at
+`http://127.0.0.1:8011`, give it a folder, and search. Because the runner is on your machine, the GitHub Pages UI can call it from your
 browser directly (CORS is enabled).
 
 | method & path | does |
