@@ -337,10 +337,11 @@ name/kind/size stub so every file is at least findable by name. Hidden files and
 (`.git/`, `node_modules/`, ...) are skipped. See
 [`bootstrapper/datasets/folder.py`](bootstrapper/datasets/folder.py).
 
-**No terminal required.** The
+**No terminal, and no admin rights, required.** The
 **[Search your docs](https://optiquant.github.io/bootstrapper-og/search.html)** page of the UI
 Explorer offers a double-clickable starter ([`web/launchers/`](web/launchers/)) that installs
-the engine into a private environment on first run and starts it; the page detects the running
+the engine into a private environment under your home folder (`~/.bootstrapper-og` /
+`%USERPROFILE%\.bootstrapper-og`) on first run and starts it; the page detects the running
 engine automatically and unlocks the build & search steps. Or start it yourself:
 
 ```bash
