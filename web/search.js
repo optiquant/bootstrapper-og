@@ -1,20 +1,32 @@
 "use strict";
 
-// Drives the local runner (bootstrapper.service.local) from the browser. The runner is expected
-// to run on the user's own machine, so http://127.0.0.1 is reachable and CORS-allowed even when
-// this page is served over https from GitHub Pages.
+// Drives the local runner (bootstrapper.service.local) from the browser. The runner runs on the
+// user's own machine, so http://127.0.0.1 is reachable and CORS-allowed even when this page is
+// served over https from GitHub Pages.
+//
+// Non-technical flow: the page offers a double-clickable starter script for the visitor's OS,
+// then polls /health in the background and unlocks the build/search steps the moment the engine
+// comes up. No manual "connect" step is required (but an Advanced box still allows a custom URL).
 
 const el = (id) => document.getElementById(id);
-const state = { base: null, sessionId: null };
+const state = { base: null, sessionId: null, connected: false, pollTimer: 0 };
+
+const POLL_MS = 2500;
+
+const LAUNCHERS = {
+  windows: { href: "./launchers/bootstrapper-search-windows.bat", label: "Windows" },
+  mac: { href: "./launchers/bootstrapper-search-macos.zip", label: "Mac" },
+  linux: { href: "./launchers/bootstrapper-search-linux.sh", label: "Linux" },
+};
+
+function base() {
+  return el("runner-base").value.trim().replace(/\/+$/, "");
+}
 
 // Busy buttons get a CSS spinner (see .btn[data-busy]) and are locked while work is in flight.
 function setBusy(btn, busy) {
   btn.dataset.busy = String(busy);
   btn.disabled = busy;
-}
-
-function base() {
-  return el("runner-base").value.trim().replace(/\/+$/, "");
 }
 
 async function req(method, path, body) {
@@ -34,36 +46,101 @@ async function req(method, path, body) {
   return resp.json();
 }
 
+// fetch() rejects with TypeError when the engine itself is unreachable (vs. an HTTP error).
+const isNetworkError = (err) => err instanceof TypeError;
+
 function setHint(id, msg, kind) {
   const node = el(id);
   node.className = "source-hint" + (kind ? " " + kind : "");
   node.innerHTML = msg;
 }
 
-// ---- 1. connect ------------------------------------------------------------------------------
+// ---- setup panel -----------------------------------------------------------------------------
 
-async function ping() {
-  setBusy(el("ping"), true);
+function detectOS() {
+  const probe = `${navigator.userAgentData?.platform || navigator.platform || ""} ${
+    navigator.userAgent || ""
+  }`.toLowerCase();
+  if (probe.includes("win")) return "windows";
+  if (probe.includes("mac")) return "mac";
+  return "linux";
+}
+
+function wireDownloads() {
+  const os = detectOS();
+  const main = el("dl-main");
+  main.href = LAUNCHERS[os].href;
+  main.textContent = `⬇ Download for ${LAUNCHERS[os].label}`;
+  el("dl-alt").innerHTML =
+    "also for " +
+    Object.keys(LAUNCHERS)
+      .filter((k) => k !== os)
+      .map((k) => `<a href="${LAUNCHERS[k].href}" download>${LAUNCHERS[k].label}</a>`)
+      .join(" · ");
+  if (os === "windows") el("path").placeholder = "C:\\Users\\you\\Documents";
+}
+
+// ---- connection state ------------------------------------------------------------------------
+
+function setConnected(on) {
+  state.connected = on;
+  el("setup").hidden = on;
+  for (const id of ["path", "embedding", "index-family", "build"]) el(id).disabled = !on;
+  if (!on) {
+    state.sessionId = null;
+    for (const id of ["query", "k", "search"]) el(id).disabled = true;
+  }
+}
+
+function schedulePoll() {
+  clearTimeout(state.pollTimer);
+  state.pollTimer = setTimeout(() => ping(false), POLL_MS);
+}
+
+async function ping(manual) {
+  clearTimeout(state.pollTimer);
+  if (manual) setBusy(el("ping"), true);
   try {
     const h = await req("GET", "/health");
     state.base = base();
+    const firstConnect = !state.connected;
+    setConnected(true);
     setHint(
       "runner-hint",
-      `<span class="dot"></span>Connected — ${h.sessions} active session(s).`,
+      `<span class="dot"></span>Connected — the engine is running on this computer ` +
+        `(${h.sessions} active session${h.sessions === 1 ? "" : "s"}).`,
       "ok"
     );
-    el("build-hint").textContent = "Enter a folder path and press Build.";
+    if (firstConnect && !state.sessionId) {
+      setHint("build-hint", "Choose a folder and press Build.", "");
+      el("path").focus();
+    }
   } catch (err) {
     state.base = null;
+    setConnected(false);
     setHint(
       "runner-hint",
-      `Can't reach the runner at <code>${base()}</code> (${err.message}). ` +
-        `Start it with <code>bootstrapper-search</code> and check the URL.`,
-      "error"
+      `<span class="pulse"></span>Waiting for the engine — download the starter above and ` +
+        `double-click it; this page connects by itself.`,
+      ""
     );
+    setHint("build-hint", "Waiting for the engine (step 1).", "");
+    schedulePoll();
   } finally {
-    setBusy(el("ping"), false);
+    if (manual) setBusy(el("ping"), false);
   }
+}
+
+// Something failed mid-session because the engine went away: fall back to the setup flow.
+function engineLost(hintId) {
+  for (const id of ["build", "search"]) el(id).dataset.busy = "false";
+  setConnected(false);
+  setHint(
+    hintId,
+    "Lost the engine — its window may have been closed. Start it again and this page will reconnect.",
+    "error"
+  );
+  schedulePoll();
 }
 
 // ---- 2. build --------------------------------------------------------------------------------
@@ -75,7 +152,7 @@ async function build() {
     return;
   }
   setBusy(el("build"), true);
-  setHint("build-hint", "Building index… (large folders take a while)", "");
+  setHint("build-hint", "Reading and indexing the folder… (large folders take a while)", "");
   try {
     const info = await req("POST", "/sessions", {
       path,
@@ -85,17 +162,18 @@ async function build() {
     state.sessionId = info.session_id;
     setHint(
       "build-hint",
-      `<span class="dot"></span>Indexed <strong>${info.n_documents}</strong> documents into ` +
-        `<strong>${info.n_chunks}</strong> chunks (${info.embedding_id} · ${info.index_family}).`,
+      `<span class="dot"></span>Indexed <strong>${info.n_documents}</strong> files into ` +
+        `<strong>${info.n_chunks}</strong> searchable passages (${info.embedding_id} · ${info.index_family}).`,
       "ok"
     );
     for (const id of ["query", "k", "search"]) el(id).disabled = false;
     el("results").innerHTML = "";
     el("query").focus();
   } catch (err) {
+    if (isNetworkError(err)) return engineLost("build-hint");
     setHint("build-hint", `Build failed: ${err.message}`, "error");
   } finally {
-    setBusy(el("build"), false);
+    if (state.connected) setBusy(el("build"), false);
   }
 }
 
@@ -144,19 +222,23 @@ async function search() {
     });
     renderHits(data);
   } catch (err) {
+    if (isNetworkError(err)) {
+      el("results").innerHTML = "";
+      return engineLost("build-hint");
+    }
     el("results").innerHTML = `<p class="source-hint error">Search failed: ${err.message}</p>`;
   } finally {
-    setBusy(el("search"), false);
+    if (state.connected) setBusy(el("search"), false);
   }
 }
 
 // ---- wiring ----------------------------------------------------------------------------------
 
-el("ping").addEventListener("click", ping);
+el("ping").addEventListener("click", () => ping(true));
 el("build").addEventListener("click", build);
 el("search").addEventListener("click", search);
 el("runner-base").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") ping();
+  if (e.key === "Enter") ping(true);
 });
 el("path").addEventListener("keydown", (e) => {
   if (e.key === "Enter") build();
@@ -164,4 +246,6 @@ el("path").addEventListener("keydown", (e) => {
 el("query").addEventListener("keydown", (e) => {
   if (e.key === "Enter") search();
 });
-ping();
+
+wireDownloads();
+ping(false);

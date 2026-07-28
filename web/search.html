@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>bootstrapper-og · search your docs</title>
-  <meta name="description" content="Index a local folder of documents with the bootstrapper-og local runner and search it interactively." />
+  <meta name="description" content="Point bootstrapper-og at any folder on your machine — PDFs, Office documents, code, spreadsheets and more — build an index, and search it. Everything runs locally." />
   <meta name="theme-color" content="#0f172a" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="stylesheet" href="./styles.css" />
@@ -28,55 +28,80 @@
   <section class="hero">
     <div class="wrap">
       <img class="hero-mark" src="./assets/icon.svg" alt="" aria-hidden="true" />
-      <h1>Search your own documents, <span class="accent">locally</span></h1>
+      <h1>Search your own files, <span class="accent">privately</span></h1>
       <p>
-        Point the <strong>local runner</strong> at a folder of documents on your machine (a Box
-        Drive mount counts — it's just a path), build an index, and search it. Everything runs
-        locally; nothing is uploaded.
+        Point it at any folder — <strong>PDFs, Word, PowerPoint, Excel, code, notebooks, web
+        pages, spreadsheets and plain text</strong> are read; everything else is findable by
+        name. The engine runs on your computer: nothing is uploaded, nothing leaves your machine.
       </p>
     </div>
   </section>
 
   <main class="wrap">
     <section class="card reveal">
-      <h2><span class="step-chip">1</span> Connect the local runner</h2>
-      <div class="source-row">
-        <input id="runner-base" type="url" value="http://127.0.0.1:8011" aria-label="Local runner base URL" />
-        <button id="ping" class="btn" type="button">Check</button>
+      <h2><span class="step-chip">1</span> Start the engine <span class="chip-note">runs privately on this computer</span></h2>
+
+      <div id="setup">
+        <p class="setup-lead">
+          One-time setup, no terminal needed: download the starter, double-click it, and this
+          page connects by itself.
+        </p>
+        <div class="dl-row">
+          <a id="dl-main" class="btn btn-lg" href="./launchers/bootstrapper-search-windows.bat" download>Download the starter</a>
+          <span id="dl-alt" class="dl-alt"></span>
+        </div>
+        <ol class="setup-steps">
+          <li><strong>Download</strong> the starter for your computer.</li>
+          <li><strong>Double-click</strong> the downloaded file. The first run installs the engine
+              (a few minutes; needs <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python 3.11+</a>
+              — it sends you there if missing). If your system warns about an unrecognised file,
+              choose <em>Run anyway</em> (Windows) or right-click → <em>Open</em> (Mac).</li>
+          <li><strong>Leave its window open.</strong> This page detects it automatically and
+              unlocks the next step.</li>
+        </ol>
+        <details class="advanced">
+          <summary>Advanced — run it yourself, or use a different address</summary>
+          <p class="source-hint">
+            In a terminal: <code>pip install "bootstrapper-og[api] @ https://github.com/optiquant/bootstrapper-og/archive/refs/heads/main.zip"</code>
+            then <code>bootstrapper-search</code>. Or point this page at an already-running engine:
+          </p>
+          <div class="source-row">
+            <input id="runner-base" type="url" value="http://127.0.0.1:8011" aria-label="Engine base URL" />
+            <button id="ping" class="btn" type="button">Check</button>
+          </div>
+        </details>
       </div>
-      <p class="source-hint" id="runner-hint">
-        Start it with <code>pip install -e ".[api]"</code> then <code>bootstrapper-search</code>,
-        and press <strong>Check</strong>.
-      </p>
+
+      <p class="source-hint" id="runner-hint"><span class="pulse"></span>Checking for a running engine…</p>
     </section>
 
     <section class="card reveal delay-1">
-      <h2><span class="step-chip">2</span> Build an index</h2>
+      <h2><span class="step-chip">2</span> Point it at a folder</h2>
       <div class="form-grid">
         <label>Folder path
-          <input id="path" type="text" placeholder="/Users/you/Documents/filings" />
+          <input id="path" type="text" placeholder="/Users/you/Documents" disabled />
         </label>
-        <label>Embedding
-          <select id="embedding">
-            <option value="hashing-256">hashing-256 (offline, lexical)</option>
-            <option value="bge-small">bge-small (semantic, needs the embed extra)</option>
+        <label>Matching
+          <select id="embedding" disabled>
+            <option value="hashing-256">Built-in (fast, keyword-flavoured)</option>
+            <option value="bge-small">Semantic — bge-small (needs the "embed" install)</option>
           </select>
         </label>
         <label>Index
-          <select id="index-family">
+          <select id="index-family" disabled>
             <option value="flat">flat (exact)</option>
             <option value="hnsw">hnsw (approximate)</option>
           </select>
         </label>
-        <button id="build" class="btn" type="button">Build</button>
+        <button id="build" class="btn" type="button" disabled>Build</button>
       </div>
-      <p class="source-hint" id="build-hint">Connect the runner first.</p>
+      <p class="source-hint" id="build-hint">Waiting for the engine (step 1).</p>
     </section>
 
     <section class="card reveal delay-2">
       <h2><span class="step-chip">3</span> Search</h2>
       <div class="source-row">
-        <input id="query" type="text" placeholder="Ask a question about your documents…" disabled aria-label="Query" />
+        <input id="query" type="text" placeholder="Ask a question about your files…" disabled aria-label="Query" />
         <input id="k" type="number" min="1" max="50" value="10" disabled aria-label="Number of results" />
         <button id="search" class="btn" type="button" disabled>Search</button>
       </div>

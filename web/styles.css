@@ -725,6 +725,121 @@ tbody tr:hover { background: #eef2ff; }
 
 .hit-text { margin: 0; font-size: 0.92rem; color: var(--body); }
 
+/* ---- search: setup panel (start-the-engine flow) ------------------------ */
+
+[hidden] { display: none !important; }
+
+.chip-note {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ecfeff;
+  border: 1px solid #a5f3fc;
+  color: var(--cyan);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+
+.setup-lead {
+  margin: 0 0 14px;
+  color: var(--body);
+  font-size: 0.98rem;
+  max-width: 62ch;
+}
+
+.dl-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.btn-lg { padding: 12px 24px; font-size: 1rem; border-radius: 12px; }
+
+.dl-alt { color: var(--muted); font-size: 0.88rem; }
+.dl-alt a { color: var(--indigo-deep); font-weight: 600; text-decoration: none; }
+.dl-alt a:hover { text-decoration: underline; }
+
+.setup-steps {
+  margin: 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+  counter-reset: setup;
+  display: grid;
+  gap: 9px;
+  max-width: 68ch;
+}
+
+.setup-steps li {
+  counter-increment: setup;
+  position: relative;
+  padding-left: 34px;
+  font-size: 0.92rem;
+  color: var(--body);
+}
+
+.setup-steps li::before {
+  content: counter(setup);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: var(--indigo-deep);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.setup-steps a { color: var(--indigo-deep); }
+
+.advanced { margin-top: 16px; }
+
+.advanced summary {
+  cursor: pointer;
+  color: var(--hint);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 6px 0;
+  transition: color 0.15s var(--ease);
+}
+
+.advanced summary:hover { color: var(--ink); }
+
+.advanced[open] {
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 4px 14px 14px;
+  margin-top: 16px;
+}
+
+.advanced .source-row { margin-top: 12px; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.72); }
+}
+
+.pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 4px rgb(245 158 11 / 0.18);
+  margin-right: 8px;
+  vertical-align: 1px;
+  animation: pulse 1.6s var(--ease) infinite;
+}
+
 /* ---- footer ------------------------------------------------------------- */
 
 .site-footer {

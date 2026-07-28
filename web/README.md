@@ -17,9 +17,40 @@ the published URL broke once before. Two pages:
 - **[`index.html`](https://optiquant.github.io/bootstrapper-og/index.html)** — the **run
   explorer**: browse frozen evaluation runs (read-only API or the bundled sample).
 - **[`search.html`](https://optiquant.github.io/bootstrapper-og/search.html)** — **search your
-  docs**: drives the local runner (`bootstrapper-search`) to index a folder on your machine and
-  search it interactively. See
+  docs**: drives the local runner (`bootstrapper-search`) to index a folder on your machine —
+  mixed media: PDFs, Office documents, code, notebooks, HTML, plain text, with a name/kind/size
+  stub for true binaries — and search it interactively. See
   [Search your own documents](../README.md#search-your-own-documents-local-runner).
+
+## One-click engine starters (`launchers/`)
+
+`search.html` needs the local runner to be running on the visitor's machine. For non-technical
+users the page offers OS-detected, double-clickable starters under [`launchers/`](launchers/):
+
+| file | for | notes |
+|------|-----|-------|
+| `bootstrapper-search-windows.bat` | Windows | committed with **CRLF** line endings (`.gitattributes` pins `-text`) — cmd.exe needs them |
+| `bootstrapper-search-macos.zip` | macOS | zip of the `.command` so the executable bit survives the download; regenerate the zip whenever the `.command` changes |
+| `bootstrapper-search-macos.command` | macOS | the script inside the zip, committed plainly for review |
+| `bootstrapper-search-linux.sh` | Linux | run with `bash bootstrapper-search-linux.sh` |
+
+Each starter checks for Python 3.11+ (sending the user to python.org if missing), installs
+`bootstrapper-og[api]` from the GitHub `main` archive into `~/.bootstrapper-og` (or
+`%LOCALAPPDATA%\bootstrapper-og`) on first run, then execs `bootstrapper-search` on
+`http://127.0.0.1:8011`. The page polls `/health` every few seconds while disconnected and
+unlocks the build/search steps automatically when the engine appears.
+
+Regenerate the macOS zip after editing the `.command` (from `web/launchers/`):
+
+```python
+import stat, zipfile
+from pathlib import Path
+info = zipfile.ZipInfo("bootstrapper-search-macos.command")
+info.create_system = 3
+info.external_attr = (stat.S_IFREG | 0o755) << 16
+with zipfile.ZipFile("bootstrapper-search-macos.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr(info, Path("bootstrapper-search-macos.command").read_bytes())
+```
 
 Branding lives in [`assets/`](assets/) — a copy of the repository logo
 ([`../assets/logo.svg`](../assets/logo.svg) / [`icon.svg`](../assets/icon.svg)), duplicated here
@@ -93,5 +124,7 @@ for m in manifests:
 - [x] Deployed to GitHub Pages
 - [x] Search-your-docs page wired to the local runner (`search.html`)
 - [x] Project logo, high-contrast palette and smooth loading/interaction states
+- [x] Mixed-media ingest (Office/code/notebooks/HTML + binary name stubs) in the local runner
+- [x] One-click engine starters + automatic connect for non-technical users
 - [ ] Point at the live API once it is deployed to a public URL
 - [ ] Phase 2: measured evaluation over your own docs (synthetic queries, Gate 3)

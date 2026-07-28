@@ -169,7 +169,7 @@ bootstrapper/
   app/         streamlit_app + views/ (run_browser, compare) — internal dashboard (`app` extra)
   cli.py       `bootstrapper run ...`
   __init__.py  curated public API (re-exports + __all__)
-web/           static UI on GitHub Pages: run explorer (index.html) + search (search.html)
+web/           static UI on GitHub Pages: run explorer (index.html) + search (search.html) + one-click engine starters (launchers/)
 tests/         metrics · labeling · chunking · snapshot · embeddings · indices · sweep · search · folder
 ```
 
@@ -329,14 +329,27 @@ free-text queries with ranked, provenance-pinned passages. Nothing is uploaded; 
 frozen. It is a *separate* app from the published API on purpose, so the public surface never
 gains a doc-ingesting endpoint.
 
+**It ingests mixed media.** PDFs are page-segmented; Word / PowerPoint / Excel (and OpenDocument)
+files are parsed with the standard library; HTML/XML is tag-stripped; Jupyter notebooks
+contribute their cells; code, config and data files (and anything that sniffs as UTF-8 text) are
+read verbatim; and true binaries (images, audio, archives, ...) are indexed by a one-line
+name/kind/size stub so every file is at least findable by name. Hidden files and vendor trees
+(`.git/`, `node_modules/`, ...) are skipped. See
+[`bootstrapper/datasets/folder.py`](bootstrapper/datasets/folder.py).
+
+**No terminal required.** The
+**[Search your docs](https://optiquant.github.io/bootstrapper-og/search.html)** page of the UI
+Explorer offers a double-clickable starter ([`web/launchers/`](web/launchers/)) that installs
+the engine into a private environment on first run and starts it; the page detects the running
+engine automatically and unlocks the build & search steps. Or start it yourself:
+
 ```bash
 pip install -e ".[api]"            # add ".[embed]" for the semantic bge-small encoder
 bootstrapper-search                # http://127.0.0.1:8011 · interactive docs at /docs
 ```
 
 Then open the **[Search your docs](https://optiquant.github.io/bootstrapper-og/search.html)**
-page of the UI Explorer ([`web/search.html`](web/search.html)), point it at
-`http://127.0.0.1:8011`, give it a folder, and search. Because the runner is on your machine, the GitHub Pages UI can call it from your
+page ([`web/search.html`](web/search.html)), give it a folder, and search. Because the runner is on your machine, the GitHub Pages UI can call it from your
 browser directly (CORS is enabled).
 
 | method & path | does |
