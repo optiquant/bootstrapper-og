@@ -5,16 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>bootstrapper-og · run explorer</title>
   <meta name="description" content="A read-only explorer for bootstrapper-og ANN retrieval-evaluation runs: recall, nDCG and MRR with bootstrap confidence intervals." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <header class="site-header">
-    <div class="wrap">
-      <div class="brand">
-        <span class="logo">bootstrapper<span class="logo-accent">-og</span></span>
-        <span class="tagline">run explorer</span>
-      </div>
+    <div class="wrap header-row">
+      <a class="brand" href="./index.html">
+        <img class="brand-icon" src="./assets/icon.svg" alt="" width="34" height="34" />
+        <span class="brand-word">bootstrapper<span class="og">-og</span></span>
+        <span class="brand-page">run explorer</span>
+      </a>
       <nav class="links">
+        <a class="active" href="./index.html" aria-current="page">Run explorer</a>
         <a href="./search.html">Search your docs</a>
         <a href="https://github.com/optiquant/bootstrapper-og" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/optiquant/bootstrapper-og#http-api" target="_blank" rel="noopener">API docs</a>
@@ -22,25 +26,32 @@
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="intro">
+  <section class="hero">
+    <div class="wrap">
+      <img class="hero-mark" src="./assets/icon.svg" alt="" aria-hidden="true" />
+      <h1>Explore ANN retrieval runs, <span class="accent">with error bars</span></h1>
       <p>
-        A read-only window onto frozen retrieval-evaluation runs — recall, nDCG and MRR with
-        bootstrap confidence intervals, plus latency, build time and index memory. No terminal
-        required.
+        A read-only window onto frozen retrieval-evaluation runs — <strong>recall, nDCG and
+        MRR</strong> with bootstrap confidence intervals, plus latency, build time and index
+        memory. No terminal required.
       </p>
-    </section>
+    </div>
+  </section>
 
-    <section class="source card">
+  <main class="wrap">
+    <section class="source card reveal">
+      <h2>Data source</h2>
       <div class="source-row">
-        <label>
-          <input type="radio" name="src" value="bundled" checked />
-          Bundled sample
-        </label>
-        <label>
-          <input type="radio" name="src" value="live" />
-          Live API
-        </label>
+        <div class="segmented" role="radiogroup" aria-label="Data source">
+          <label class="segment">
+            <input type="radio" name="src" value="bundled" checked />
+            <span>Bundled sample</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="src" value="live" />
+            <span>Live API</span>
+          </label>
+        </div>
         <input
           id="api-base"
           type="url"
@@ -48,7 +59,7 @@
           disabled
           aria-label="API base URL"
         />
-        <button id="reload" type="button">Load</button>
+        <button id="reload" class="btn" type="button">Load</button>
       </div>
       <p class="source-hint" id="source-hint">
         Showing the sample run committed to the repository. To point at your own data, run
@@ -57,22 +68,29 @@
     </section>
 
     <div class="grid">
-      <section class="runs card" aria-label="Runs">
+      <section class="runs card reveal delay-1" aria-label="Runs">
         <h2>Runs</h2>
         <div id="runs-status" class="status">Loading…</div>
         <ul id="runs-list" class="runs-list"></ul>
       </section>
 
-      <section class="detail card" aria-label="Run detail">
+      <section class="detail card reveal delay-2" aria-label="Run detail">
         <div id="detail" class="detail-empty">Select a run to see its results.</div>
       </section>
     </div>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">
-      <span>bootstrapper-og · Apache-2.0</span>
-      <a href="https://github.com/optiquant/bootstrapper-og" target="_blank" rel="noopener">source</a>
+    <div class="wrap footer-row">
+      <span class="footer-brand">
+        <img src="./assets/icon.svg" alt="" width="20" height="20" />
+        bootstrapper-og · Apache-2.0
+      </span>
+      <nav>
+        <a href="./search.html">Search your docs</a>
+        <a href="https://github.com/optiquant/bootstrapper-og" target="_blank" rel="noopener">Source</a>
+        <a href="https://github.com/optiquant/bootstrapper-og#http-api" target="_blank" rel="noopener">API docs</a>
+      </nav>
     </div>
   </footer>
 

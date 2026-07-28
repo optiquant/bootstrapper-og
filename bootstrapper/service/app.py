@@ -31,7 +31,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from bootstrapper.core.run import RunManifest, RunStore
 
 #: Where the public, non-technical UI is published (GitHub Pages for now).
-UI_URL = "https://optiquant.github.io/bootstrapper-og/"
+UI_URL = "https://optiquant.github.io/bootstrapper-og/index.html"
 
 app = FastAPI(
     title="bootstrapper-og API",

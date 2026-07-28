@@ -30,6 +30,30 @@ const state = {
 
 const el = (id) => document.getElementById(id);
 
+// Busy buttons get a CSS spinner (see .btn[data-busy]) and are locked while work is in flight.
+function setBusy(btn, busy) {
+  btn.dataset.busy = String(busy);
+  btn.disabled = busy;
+}
+
+// Shimmer placeholders shown while a fetch is in flight, so panes never "jump" empty.
+const SKELETON_RUN =
+  '<li class="run-item skeleton-item" aria-hidden="true">' +
+  '<div class="skel" style="width:62%"></div>' +
+  '<div class="skel" style="width:88%;margin-top:9px"></div>' +
+  "</li>";
+
+function skeletonDetail() {
+  return (
+    '<div aria-hidden="true">' +
+    '<div class="skel" style="width:42%;height:22px"></div>' +
+    '<div class="skel" style="height:72px;margin-top:16px"></div>' +
+    '<div class="skel" style="height:130px;margin-top:16px"></div>' +
+    '<div class="skel" style="height:96px;margin-top:16px"></div>' +
+    "</div>"
+  );
+}
+
 async function getJSON(url) {
   const resp = await fetch(url, { headers: { Accept: "application/json" } });
   if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText} for ${url}`);
@@ -50,17 +74,25 @@ function renderRuns(runs) {
     return;
   }
   el("runs-status").textContent = `${runs.length} run${runs.length === 1 ? "" : "s"}`;
-  for (const m of runs) {
+  runs.forEach((m, i) => {
     const li = document.createElement("li");
     li.className = "run-item";
     li.dataset.runId = m.run_id;
+    li.style.setProperty("--i", String(i));
+    li.tabIndex = 0;
     li.innerHTML =
       `<div class="rid">${m.run_id}</div>` +
       `<div class="meta">${m.dataset_id} · ${m.grid?.name ?? "?"} · ` +
       `${m.n_chunks} chunks · ${m.n_queries} queries</div>`;
     li.addEventListener("click", () => selectRun(m.run_id));
+    li.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectRun(m.run_id);
+      }
+    });
     list.appendChild(li);
-  }
+  });
 }
 
 function setActive(id) {
@@ -74,13 +106,13 @@ async function selectRun(id) {
   setActive(id);
   const detail = el("detail");
   detail.className = "";
-  detail.innerHTML = `<div class="status">Loading ${id}…</div>`;
+  detail.innerHTML = skeletonDetail();
   try {
     const [manifest, metrics] = await Promise.all([
       getJSON(state.resolver.run(id)),
       getJSON(state.resolver.metrics(id)),
     ]);
-    detail.innerHTML = renderDetail(manifest, metrics);
+    detail.innerHTML = `<div class="detail-enter">${renderDetail(manifest, metrics)}</div>`;
   } catch (err) {
     detail.innerHTML = `<div class="source-hint error">Could not load run: ${err.message}</div>`;
   }
@@ -210,8 +242,9 @@ function renderCost(metrics) {
 // ---- data source control ---------------------------------------------------------------------
 
 async function load() {
+  setBusy(el("reload"), true);
   el("runs-status").textContent = "Loading…";
-  el("runs-list").innerHTML = "";
+  el("runs-list").innerHTML = SKELETON_RUN.repeat(3);
   el("detail").className = "detail-empty";
   el("detail").textContent = "Select a run to see its results.";
   try {
@@ -220,6 +253,7 @@ async function load() {
     renderRuns(runs);
     if (runs.length) selectRun(runs[0].run_id);
   } catch (err) {
+    el("runs-list").innerHTML = "";
     el("runs-status").textContent = "";
     const hint = el("source-hint");
     hint.className = "source-hint error";
@@ -227,6 +261,8 @@ async function load() {
       `Could not reach the data source (${err.message}). ` +
       `If you chose <strong>Live API</strong>, make sure <code>bootstrapper-api</code> is running ` +
       `and reachable (CORS-enabled), or switch back to <strong>Bundled sample</strong>.`;
+  } finally {
+    setBusy(el("reload"), false);
   }
 }
 
@@ -252,6 +288,10 @@ function wireControls() {
       }
     });
   }
+
+  apiBase.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") el("reload").click();
+  });
 
   el("reload").addEventListener("click", () => {
     const live = document.querySelector('input[name="src"]:checked').value === "live";

@@ -5,17 +5,25 @@ that anyone can open to browse retrieval-evaluation runs — recall, nDCG and MR
 confidence intervals, plus latency, build time and index memory — without touching Python or a
 terminal.
 
-**Live:** https://optiquant.github.io/bootstrapper-og/
+**Live:** https://optiquant.github.io/bootstrapper-og/index.html
 
 It is a pure static site, deployed to GitHub Pages by
 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) on every push to `main` that
-touches `web/`. Two pages:
+touches `web/`. That workflow uploads **`web/` as the site root** and must stay the *only*
+Pages deployment — a second workflow deploying a different artifact (e.g. the repo root) races
+it and replaces the site with one that has no `index.html` at its root, which is exactly how
+the published URL broke once before. Two pages:
 
-- **`index.html`** — the **run explorer**: browse frozen evaluation runs (read-only API or the
-  bundled sample).
-- **`search.html`** — **search your docs**: drives the local runner (`bootstrapper-search`) to
-  index a folder on your machine and search it interactively. See
+- **[`index.html`](https://optiquant.github.io/bootstrapper-og/index.html)** — the **run
+  explorer**: browse frozen evaluation runs (read-only API or the bundled sample).
+- **[`search.html`](https://optiquant.github.io/bootstrapper-og/search.html)** — **search your
+  docs**: drives the local runner (`bootstrapper-search`) to index a folder on your machine and
+  search it interactively. See
   [Search your own documents](../README.md#search-your-own-documents-local-runner).
+
+Branding lives in [`assets/`](assets/) — a copy of the repository logo
+([`../assets/logo.svg`](../assets/logo.svg) / [`icon.svg`](../assets/icon.svg)), duplicated here
+because the Pages artifact contains only `web/`. If the logo changes, re-copy it.
 
 ## How it fits the architecture
 
@@ -84,5 +92,6 @@ for m in manifests:
 - [x] Read-only run browser wired to the API shape, with bundled-sample fallback
 - [x] Deployed to GitHub Pages
 - [x] Search-your-docs page wired to the local runner (`search.html`)
+- [x] Project logo, high-contrast palette and smooth loading/interaction states
 - [ ] Point at the live API once it is deployed to a public URL
 - [ ] Phase 2: measured evaluation over your own docs (synthetic queries, Gate 3)

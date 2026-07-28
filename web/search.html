@@ -5,36 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>bootstrapper-og · search your docs</title>
   <meta name="description" content="Index a local folder of documents with the bootstrapper-og local runner and search it interactively." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <header class="site-header">
-    <div class="wrap">
-      <div class="brand">
-        <span class="logo">bootstrapper<span class="logo-accent">-og</span></span>
-        <span class="tagline">search your docs</span>
-      </div>
+    <div class="wrap header-row">
+      <a class="brand" href="./index.html">
+        <img class="brand-icon" src="./assets/icon.svg" alt="" width="34" height="34" />
+        <span class="brand-word">bootstrapper<span class="og">-og</span></span>
+        <span class="brand-page">search your docs</span>
+      </a>
       <nav class="links">
         <a href="./index.html">Run explorer</a>
+        <a class="active" href="./search.html" aria-current="page">Search your docs</a>
         <a href="https://github.com/optiquant/bootstrapper-og" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="intro">
+  <section class="hero">
+    <div class="wrap">
+      <img class="hero-mark" src="./assets/icon.svg" alt="" aria-hidden="true" />
+      <h1>Search your own documents, <span class="accent">locally</span></h1>
       <p>
         Point the <strong>local runner</strong> at a folder of documents on your machine (a Box
         Drive mount counts — it's just a path), build an index, and search it. Everything runs
         locally; nothing is uploaded.
       </p>
-    </section>
+    </div>
+  </section>
 
-    <section class="card">
-      <h2>1 · Connect the local runner</h2>
+  <main class="wrap">
+    <section class="card reveal">
+      <h2><span class="step-chip">1</span> Connect the local runner</h2>
       <div class="source-row">
         <input id="runner-base" type="url" value="http://127.0.0.1:8011" aria-label="Local runner base URL" />
-        <button id="ping" type="button">Check</button>
+        <button id="ping" class="btn" type="button">Check</button>
       </div>
       <p class="source-hint" id="runner-hint">
         Start it with <code>pip install -e ".[api]"</code> then <code>bootstrapper-search</code>,
@@ -42,8 +50,8 @@
       </p>
     </section>
 
-    <section class="card">
-      <h2>2 · Build an index</h2>
+    <section class="card reveal delay-1">
+      <h2><span class="step-chip">2</span> Build an index</h2>
       <div class="form-grid">
         <label>Folder path
           <input id="path" type="text" placeholder="/Users/you/Documents/filings" />
@@ -60,26 +68,33 @@
             <option value="hnsw">hnsw (approximate)</option>
           </select>
         </label>
-        <button id="build" type="button">Build</button>
+        <button id="build" class="btn" type="button">Build</button>
       </div>
       <p class="source-hint" id="build-hint">Connect the runner first.</p>
     </section>
 
-    <section class="card">
-      <h2>3 · Search</h2>
+    <section class="card reveal delay-2">
+      <h2><span class="step-chip">3</span> Search</h2>
       <div class="source-row">
         <input id="query" type="text" placeholder="Ask a question about your documents…" disabled aria-label="Query" />
         <input id="k" type="number" min="1" max="50" value="10" disabled aria-label="Number of results" />
-        <button id="search" type="button" disabled>Search</button>
+        <button id="search" class="btn" type="button" disabled>Search</button>
       </div>
       <div id="results"></div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">
-      <span>bootstrapper-og · Apache-2.0</span>
-      <a href="https://github.com/optiquant/bootstrapper-og#http-api" target="_blank" rel="noopener">API docs</a>
+    <div class="wrap footer-row">
+      <span class="footer-brand">
+        <img src="./assets/icon.svg" alt="" width="20" height="20" />
+        bootstrapper-og · Apache-2.0
+      </span>
+      <nav>
+        <a href="./index.html">Run explorer</a>
+        <a href="https://github.com/optiquant/bootstrapper-og" target="_blank" rel="noopener">Source</a>
+        <a href="https://github.com/optiquant/bootstrapper-og#http-api" target="_blank" rel="noopener">API docs</a>
+      </nav>
     </div>
   </footer>
 
