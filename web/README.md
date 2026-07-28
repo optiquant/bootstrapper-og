@@ -35,10 +35,26 @@ users the page offers OS-detected, double-clickable starters under [`launchers/`
 | `bootstrapper-search-linux.sh` | Linux | run with `bash bootstrapper-search-linux.sh` |
 
 Each starter checks for Python 3.11+ (sending the user to python.org if missing), installs
-`bootstrapper-og[api]` from the GitHub `main` archive into `~/.bootstrapper-og` (or
-`%LOCALAPPDATA%\bootstrapper-og`) on first run, then execs `bootstrapper-search` on
+`bootstrapper-og[api]` from the GitHub `main` archive into `~/.bootstrapper-og` /
+`%USERPROFILE%\.bootstrapper-og` on first run, then launches the runner on
 `http://127.0.0.1:8011`. The page polls `/health` every few seconds while disconnected and
 unlocks the build/search steps automatically when the engine appears.
+
+**No admin rights anywhere**, and two constraints that keep it that way:
+
+- **Install under the profile root, never `%LOCALAPPDATA%`.** Python installed from the
+  Microsoft Store redirects `AppData\Local` writes into a per-app sandbox
+  (`...\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\...`), so a venv
+  created there is *invisible* at the path the script asked for and the next command fails with
+  "The system cannot find the path specified". `%USERPROFILE%` is not virtualized.
+- **Launch with `python -m bootstrapper.service.local`, not the `bootstrapper-search` shim.**
+  The `-m` form does not depend on console-script `.exe`/bin shims being generated or on PATH.
+
+Each starter verifies the venv interpreter actually exists after `venv` creation and that the
+package imports, reusing an existing install only when both hold — so a half-finished or
+sandboxed install self-heals on the next run instead of failing forever. Failures are reported
+per step (no Python / venv not created / download failed / import failed), never as a single
+misleading "check your internet connection".
 
 Regenerate the macOS zip after editing the `.command` (from `web/launchers/`):
 
