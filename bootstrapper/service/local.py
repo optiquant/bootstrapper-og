@@ -30,7 +30,7 @@ from bootstrapper.core.embeddings import (
     SentenceTransformerProvider,
 )
 from bootstrapper.core.search import SearchIndex
-from bootstrapper.datasets.folder import DEFAULT_EXTENSIONS, LocalFolderAdapter
+from bootstrapper.datasets.folder import LocalFolderAdapter
 
 app = FastAPI(
     title="bootstrapper-og local runner",
@@ -81,7 +81,13 @@ class BuildRequest(BaseModel):
     index_family: str = "flat"
     window: int = 256
     overlap: int = 32
-    extensions: list[str] = Field(default_factory=lambda: list(DEFAULT_EXTENSIONS))
+    extensions: list[str] | None = Field(
+        default=None,
+        description=(
+            "Restrict the scan to these suffixes (e.g. ['.pdf', '.md']). "
+            "Omit or null to ingest every file type (mixed media)."
+        ),
+    )
 
 
 class SessionInfo(BaseModel):
@@ -137,7 +143,7 @@ def build_session(req: BuildRequest) -> SessionInfo:
     try:
         adapter = LocalFolderAdapter(
             req.path,
-            extensions=tuple(req.extensions),
+            extensions=tuple(req.extensions) if req.extensions else None,
             window=req.window,
             overlap=req.overlap,
         )
@@ -154,7 +160,7 @@ def build_session(req: BuildRequest) -> SessionInfo:
     if index.n_chunks == 0:
         raise HTTPException(
             status_code=422,
-            detail=f"no ingestable text found under {adapter.path} (extensions: {req.extensions})",
+            detail=f"no ingestable content found under {adapter.path}",
         )
     session_id = uuid.uuid4().hex[:12]
     session = _Session(index, req, str(adapter.path))

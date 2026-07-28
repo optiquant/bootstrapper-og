@@ -1,0 +1,4 @@
+# The Windows launcher must keep CRLF bytes in the committed blob: GitHub Pages
+# serves blobs verbatim, and cmd.exe wants CRLF batch files. Never normalize it.
+web/launchers/*.bat -text
+web/launchers/*.zip binary
